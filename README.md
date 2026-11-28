@@ -8,6 +8,12 @@ Ochiq IPTV playlistlardan shaxsiy kategoriyalar bo'yicha yig'ilgan playlist.
 https://raw.githubusercontent.com/LazizbekDev/jigarim-tv/main/my_tv.m3u
 ```
 
+**Faqat tekshirilgan, ishlaydigan kanallar** (qo'lda yangilanadi, `check_streams.py` orqali):
+
+```
+https://raw.githubusercontent.com/LazizbekDev/jigarim-tv/main/my_tv_working.m3u
+```
+
 Kategoriyalar: Sport, O'zbek kanallari, Arab kanallari, Relax / Wild life, Kinolar.
 
 Playlist har kuni GitHub Actions orqali avtomatik yangilanadi.
