@@ -82,7 +82,10 @@ def main():
     chans = list(parse(a.playlist))
     print(f"{len(chans)} ta kanal tekshirilmoqda...")
     with cf.ThreadPoolExecutor(a.workers) as ex:
-        chans = list(ex.map(probe, chans))
+        futs = [ex.submit(probe, c) for c in chans]
+        for n, _ in enumerate(cf.as_completed(futs), 1):
+            if n % 50 == 0 or n == len(futs):
+                print(f"  {n}/{len(futs)} tekshirildi", flush=True)
 
     with open("report.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
