@@ -8,8 +8,28 @@ Ochiq IPTV playlistlardan shaxsiy kategoriyalar bo'yicha yig'ilgan playlist.
 https://raw.githubusercontent.com/LazizbekDev/jigarim-tv/main/my_tv.m3u
 ```
 
-Kategoriyalar: Sport (Setanta 1/2), O'zbek kanallari, Arab kanallari, Relax / Wild life, Kinolar.
+Kategoriyalar: Sport, O'zbek kanallari, Arab kanallari, Relax / Wild life, Kinolar.
 
-Playlist har kuni GitHub Actions orqali avtomatik yangilanadi. Qo'lda yangilash: `python3 build_playlist.py`.
+Playlist har kuni GitHub Actions orqali avtomatik yangilanadi.
 
-Manbalar: [slava-67/TV](https://github.com/slava-67/TV), [iptv-org/iptv](https://github.com/iptv-org/iptv).
+## Fayllar
+
+| Fayl | Vazifasi |
+|---|---|
+| `build_playlist.py` | Manbalarni yuklab, kategoriyalarga ajratadi → `my_tv.m3u` |
+| `check_streams.py` | Kanallar ishlashini tekshiradi (ffmpeg kerak) → `report.csv`, `my_tv_working.m3u`, `screenshots/` |
+
+```bash
+python3 build_playlist.py            # playlistni qayta yig'ish
+python3 check_streams.py --shots 4   # tekshirish + har kategoriyadan 4 ta skrinshot
+```
+
+Kategoriyalarni `build_playlist.py` dagi `CATEGORIES`, manbalarni `SOURCES` ro'yxatida o'zgartirasiz.
+
+## Eslatmalar
+
+- `cinerama.uz` havolalari chiqarib tashlangan: ular obunasiz faqat reklama ko'rsatadi.
+- Setanta Sports'ning bepul ishlaydigan qonuniy havolasi yo'q, shuning uchun Sport kategoriyasi bo'sh bo'lishi mumkin.
+- Bepul IPTV havolalari vaqt o'tishi bilan ishlamay qoladi; ba'zilari faqat VPN bilan ochiladi.
+
+Manbalar: [iptv-org/iptv](https://github.com/iptv-org/iptv), [slava-67/TV](https://github.com/slava-67/TV).

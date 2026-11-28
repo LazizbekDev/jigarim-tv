@@ -1,2 +1,6 @@
 __pycache__/
 .DS_Store
+screenshots/
+report.csv
+my_tv_working.m3u
+sheet*.jpg
