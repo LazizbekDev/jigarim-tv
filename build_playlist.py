@@ -7,17 +7,23 @@ import re
 import urllib.request
 
 IPTV_ORG = "https://iptv-org.github.io/iptv/"
+GH = "https://raw.githubusercontent.com/"
 
 # Kategoriya -> (manba group-title'lari, kanal nomi uchun regex). Tartib muhim:
 # kanal birinchi mos kelgan kategoriyaga tushadi, pleyerda ham shu tartibda chiqadi.
 CATEGORIES = [
-    ("Sport", [], r"setanta\s*sports?\s*[12]\b"),
+    ("Sport", [], r"setanta|bein|eurosport|\bsport|спорт|arena sport|digi sport|dazn|\bespn|sky sports|"
+     r"alkass|ssc\b|abu dhabi sports|dubai sports|\bufc\b|\bwwe\b|\bnba\b|\bnfl\b|football|futbol|\bf1\b"),
     ("O'zbek kanallari", ["Узбекистан"],
      r"\b(uz|uzbek|o'?zbekiston|yoshlar|toshkent|sevimli|zo'?r tv|zor tv|milliy|"
-     r"mening yurtim|mahalla|madaniyat|bolajon|nurafshon|taraqqiyot|istiqlol|my5)\b"),
+     r"mening yurtim|mahalla|madaniyat|bolajon|nurafshon|taraqqiyot|istiqlol|my5|navo|biz ?tv|"
+     r"biz ?cinema|biz ?music|cheksiz|mimi ?tv|kinoteatr|uzreport|dunyo|renessans|navruz|"
+     r"zamin|oilaviy|ozbekiston|узбекистан|\.uz@)\b"),
     ("Arab kanallari", [],
      r"jazeera|al arabiya|alarabiya|\bmbc\b|rotana|dubai|abu dhabi|sharjah|"
-     r"saudi|qatar|kuwait|\boman\b|bahrain|egypt|\bnile\b"),
+     r"saudi|qatar|kuwait|\boman\b|bahrain|egypt|\bnile\b|al ?hayat|cbc|\bon e\b|lbc|mtv lebanon|"
+     r"al ?mayadeen|al ?ghad|sama dubai|\bksa\b|\bsbc\b|\bnoor\b|ten tv|\bcairo\b|al ?nahar|"
+     r"al ?kahera|\bmbc\b|tele ?liban|\bom tv|\bsky news arabia|\bcn arabia|spacetoon|\bnilesat"),
     ("Relax / Wild life", ["RELAX"],
      r"wild|animal|nat ?geo|national geographic|nature|planet|планет|природ|"
      r"животн|зоопарк|охот|рыбал"),
@@ -38,6 +44,21 @@ SOURCES = [
     (IPTV_ORG + "categories/documentary.m3u", ("Relax / Wild life", WILD)),
     ("https://raw.githubusercontent.com/slava-67/TV/refs/heads/IPTV/tva.m3u", None),
     (IPTV_ORG + "categories/movies.m3u", "Kinolar"),
+    # --- qo'shimcha manbalar ---
+    (IPTV_ORG + "languages/uzb.m3u", "O'zbek kanallari"),
+    (IPTV_ORG + "categories/sports.m3u", "Sport"),
+    (IPTV_ORG + "categories/science.m3u", ("Relax / Wild life", WILD)),
+    (IPTV_ORG + "countries/sa.m3u", "Arab kanallari"),
+    (IPTV_ORG + "countries/ae.m3u", "Arab kanallari"),
+    (IPTV_ORG + "countries/qa.m3u", "Arab kanallari"),
+    (IPTV_ORG + "countries/eg.m3u", "Arab kanallari"),
+    (IPTV_ORG + "countries/kw.m3u", "Arab kanallari"),
+    (IPTV_ORG + "countries/ru.m3u", None),
+    (GH + "kilirushi/iptv/0f159cbd084d7af87257d77c3ff465f3a5b0a745/cate/bein_sport.m3u", "Sport"),
+    (GH + "blackbirdstudiorus/LoganetXIPTV/cf0d7815a219eeb3aa3f58c521cb2995c8a3f505/LoganetXAll.m3u", None),
+    (GH + "JekaLich/smtk/657e22a0fd31578f94657737f2fd6c3f77b13ef7/TV.m3u", None),
+    (GH + "judy-gotv/iptv/46373373b9bfe7f2e5821b258ab4e347c302af2a/UDPTV.m3u", None),
+    (GH + "Free-TV/IPTV/master/playlist.m3u8", None),
 ]
 
 EXCLUDE = re.compile(r"18\+|xxx|adult|porn|ревизия|матч", re.I)
@@ -65,9 +86,11 @@ def parse(text):
         yield line, name, m.group(1) if m else "", url
 
 
-def categorize(name, group):
+def categorize(name, group, line=""):
+    tid = re.search(r'tvg-id="([^"]*)"', line)
+    text = name + " " + (tid.group(1) if tid else "")
     for cat, groups, pattern in CATEGORIES:
-        if any(g in group for g in groups) or re.search(pattern, name, re.I):
+        if any(g in group for g in groups) or re.search(pattern, text, re.I):
             return cat
     return None
 
@@ -86,7 +109,7 @@ def main():
                     or any(h in url for h in EXCLUDE_HOSTS)):
                 continue
             if forced is None:
-                cat = categorize(name, group)
+                cat = categorize(name, group, line)
             elif isinstance(forced, tuple):
                 cat = forced[0] if re.search(forced[1], name, re.I) else None
             else:

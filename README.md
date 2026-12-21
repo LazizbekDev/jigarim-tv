@@ -35,7 +35,8 @@ Kategoriyalarni `build_playlist.py` dagi `CATEGORIES`, manbalarni `SOURCES` ro'y
 ## Eslatmalar
 
 - `cinerama.uz` havolalari chiqarib tashlangan: ular obunasiz faqat reklama ko'rsatadi.
-- Setanta Sports'ning bepul ishlaydigan qonuniy havolasi yo'q, shuning uchun Sport kategoriyasi bo'sh bo'lishi mumkin.
+- Setanta Sports 1 va 2 uchun ochiq manbalarda hozircha ishlaydigan havola yo'q (geo-blok/403). Ishlayotgani: Setanta Sports 3 va Setanta Sports+ Georgia.
+- O'zbek kanallari ochiq manbalarda kam va ko'pi geo-blok: ishlayotgani Navo, Kinoteatr, ITV Cinema, Biz TV.
 - Bepul IPTV havolalari vaqt o'tishi bilan ishlamay qoladi; ba'zilari faqat VPN bilan ochiladi.
 
 Manbalar: [iptv-org/iptv](https://github.com/iptv-org/iptv), [slava-67/TV](https://github.com/slava-67/TV).
