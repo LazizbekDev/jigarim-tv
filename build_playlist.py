@@ -12,7 +12,8 @@ GH = "https://raw.githubusercontent.com/"
 # Kategoriya -> (manba group-title'lari, kanal nomi uchun regex). Tartib muhim:
 # kanal birinchi mos kelgan kategoriyaga tushadi, pleyerda ham shu tartibda chiqadi.
 CATEGORIES = [
-    ("Sport", [], r"setanta|bein|eurosport|\bsport|спорт|arena sport|digi sport|dazn|\bespn|sky sports|"
+    ("Setanta Sports", [], r"setanta"),
+    ("Sport", [], r"bein|eurosport|\bsport|спорт|arena sport|digi sport|dazn|\bespn|sky sports|"
      r"alkass|ssc\b|abu dhabi sports|dubai sports|\bufc\b|\bwwe\b|\bnba\b|\bnfl\b|football|futbol|\bf1\b"),
     ("O'zbek kanallari", ["Узбекистан"],
      r"\b(uz|uzbek|o'?zbekiston|yoshlar|toshkent|sevimli|zo'?r tv|zor tv|milliy|"
@@ -61,6 +62,40 @@ SOURCES = [
     (GH + "Free-TV/IPTV/master/playlist.m3u8", None),
 ]
 
+# Qo'lda qo'shilgan, tekshirilgan kanallar: (kategoriya, nom, havola).
+# Ular har doim ro'yxat boshiga qo'yiladi va EXCLUDE_HOSTS ga bog'liq emas.
+CIN = "https://stream8.cinerama.uz/"
+MANUAL = [
+    ("Setanta Sports", "Setanta Sports 1", CIN + "1263/playlist.m3u8"),
+    ("Setanta Sports", "Setanta Sports 2", CIN + "1264/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "O'zbekiston", CIN + "1001/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "O'zbekiston 24", CIN + "1011/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Yoshlar", CIN + "1002/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Sevimli TV", CIN + "1017/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Zo'r TV", CIN + "1016/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "MY5", CIN + "1217/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Milliy", CIN + "1014/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "UzReport TV", CIN + "1015/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Sport TV (UZ)", CIN + "1004/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "Futbol TV (UZ)", "http://stream3.cinerama.uz/1010/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "Bolajon", CIN + "1007/playlist.m3u8"),
+    ("O'zbek kanallari", "Navo (1080p)", CIN + "1008/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Kinoteatr (1080p)", CIN + "1009/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Toshkent", CIN + "1003/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Dunyo bo'ylab", CIN + "1006/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Mahalla", CIN + "1013/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Madaniyat va ma'rifat", CIN + "1005/tracks-v1a1/playlist.m3u8"),
+    ("O'zbek kanallari", "Muz TV Uzbekistan", CIN + "1063/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "FTV", CIN + "1018/playlist.m3u8"),
+    ("O'zbek kanallari", "Aqlvoy", CIN + "1205/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "Farg'ona MTRK", CIN + "1458/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "Navoiy MTRK", CIN + "1460/tracks-v1a1/mono.m3u8"),
+    ("O'zbek kanallari", "Qoraqalpog'iston", CIN + "1467/playlist.m3u8"),
+    ("O'zbek kanallari", "Renessans TV", CIN + "1221/tracks-v1a1/playlist.m3u8"),
+    ("Relax / Wild life", "BBC Earth",
+     "https://amg00793-amg00793c6-xumo-us-2669.playouts.now.amagi.tv/BBCStudios-BBCEarthA-hls/playlist.m3u8"),
+]
+
 EXCLUDE = re.compile(r"18\+|xxx|adult|porn|ревизия|матч", re.I)
 EXCLUDE_GROUPS = ("♥18+",)
 # Bu serverlar obunasiz faqat reklama ko'rsatadi yoki doim bloklaydi
@@ -97,7 +132,9 @@ def categorize(name, group, line=""):
 
 def main():
     out = {cat: [] for cat, _, _ in CATEGORIES}
-    seen = set()
+    seen = {url for _, _, url in MANUAL}
+    for cat, name, url in MANUAL:
+        out[cat].append(f'#EXTINF:-1 group-title="{cat}",{name}\n{url}')
     for src, forced in SOURCES:
         try:
             text = fetch(src)
